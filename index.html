@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAS AVES - Test rápido</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --fondo-1:#3b0d6b;
+    --fondo-2:#1d3a8a;
+    --fondo-3:#0e7490;
+    --rosa:#ff5d8f;
+    --rosa-claro:#ffb1c7;
+    --naranja:#ff9844;
+    --amarillo:#ffd23f;
+    --verde:#2bd66a;
+    --verde-claro:#a8f0c4;
+    --azul:#4dc3ff;
+    --azul-claro:#bfe6ff;
+    --morado:#b88dff;
+    --turquesa:#23d5c0;
+    --crema:#fff6e2;
+    --verde-ok:#43d675;
+    --verde-ok-osc:#0f9c4a;
+    --rojo:#ff5874;
+    --rojo-osc:#d62f4d;
+    --blanco:#ffffff;
+    --texto-osc:#2a1147;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family:'Nunito',sans-serif;
+    background:
+      radial-gradient(circle at 15% 12%, rgba(255,93,143,.40), transparent 42%),
+      radial-gradient(circle at 88% 18%, rgba(255,210,63,.30), transparent 40%),
+      radial-gradient(circle at 80% 85%, rgba(43,214,106,.35), transparent 45%),
+      radial-gradient(circle at 12% 88%, rgba(184,141,255,.40), transparent 45%),
+      linear-gradient(135deg, var(--fondo-1) 0%, var(--fondo-2) 50%, var(--fondo-3) 100%);
+    color:var(--blanco);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* motas de colores subiendo */
+  .burbuja{
+    position:fixed;
+    bottom:-60px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,.18);
+    animation:subir linear infinite;
+    z-index:0;
+    pointer-events:none;
+  }
+  @keyframes subir{
+    0%{transform:translateY(0) translateX(0);opacity:0;}
+    10%{opacity:.7;}
+    90%{opacity:.5;}
+    100%{transform:translateY(-115vh) translateX(40px);opacity:0;}
+  }
+
+  .marco{
+    width:100%;
+    max-width:640px;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:28px;
+    padding:26px 24px 30px;
+    box-shadow:0 24px 60px rgba(0,0,0,.45);
+    backdrop-filter:blur(8px);
+    position:relative;
+    z-index:1;
+  }
+
+  h1{
+    font-family:'Fredoka',sans-serif;
+    font-weight:700;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    text-align:center;
+    line-height:1.05;
+  }
+
+  /* ---------- INICIO ---------- */
+  #inicio{text-align:center;animation:aparece .5s ease;}
+  #inicio .titulo-grande{
+    font-size:clamp(2.2rem,8.5vw,3.4rem);
+    background:linear-gradient(90deg, var(--rosa), var(--amarillo), var(--verde), var(--azul), var(--morado));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 4px 0 rgba(0,0,0,.18);
+    margin-bottom:6px;
+  }
+  #inicio .sub{
+    font-family:'Fredoka',sans-serif;
+    font-size:1.15rem;color:var(--crema);margin-bottom:20px;font-weight:500;
+  }
+  .tarjeta-info{
+    background:rgba(42,17,71,.55);
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:18px;
+    padding:16px 20px;
+    margin:0 auto 22px;
+    text-align:left;
+    font-size:1rem;
+    line-height:1.6;
+    max-width:440px;
+  }
+  .tarjeta-info b{color:var(--amarillo);}
+  .tarjeta-info .linea{display:flex;align-items:center;gap:10px;margin:6px 0;}
+  .punto{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
+  .punto.t{background:var(--rosa);}
+  .punto.a{background:var(--amarillo);}
+  .punto.c{background:var(--verde);}
+
+  /* ---------- NOMBRE ---------- */
+  .campo-nombre{max-width:440px;margin:0 auto 22px;text-align:left;}
+  .campo-nombre label{
+    display:block;font-family:'Fredoka',sans-serif;font-weight:500;
+    color:var(--crema);margin-bottom:8px;font-size:1.05rem;
+  }
+  #nombre{
+    width:100%;
+    font-family:'Nunito',sans-serif;font-weight:700;font-size:1.1rem;
+    padding:14px 18px;border-radius:14px;border:3px solid transparent;
+    background:rgba(255,255,255,.95);color:var(--texto-osc);
+    outline:none;transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  #nombre::placeholder{color:#8a7aa0;font-weight:600;}
+  #nombre:focus{border-color:var(--rosa);}
+  #nombre.error{border-color:var(--rojo);animation:tiembla .35s;}
+  .aviso-nombre{display:none;color:#ffd0d8;font-weight:700;margin-top:8px;font-size:.95rem;}
+  @keyframes tiembla{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+
+  /* ---------- BOTONES ---------- */
+  .btn{
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:1.25rem;
+    letter-spacing:.5px;
+    border:none;
+    border-radius:50px;
+    padding:15px 42px;
+    cursor:pointer;
+    color:var(--texto-osc);
+    background:linear-gradient(180deg,var(--amarillo),#ffba08);
+    box-shadow:0 6px 0 #c98a00, 0 12px 22px rgba(0,0,0,.4);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c98a00,0 6px 12px rgba(0,0,0,.35);}
+
+  /* ---------- BARRA QUIZ ---------- */
+  .barra-top{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:14px;gap:14px;
+  }
+  .nombre-jug{
+    font-family:'Fredoka',sans-serif;font-size:.95rem;color:var(--amarillo);
+    font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%;
+  }
+  .marcador{
+    font-family:'Fredoka',sans-serif;font-weight:600;
+    background:var(--amarillo);color:var(--texto-osc);
+    padding:6px 16px;border-radius:30px;font-size:1rem;white-space:nowrap;
+    box-shadow:0 4px 0 #c98a00;
+  }
+  .contador{
+    font-family:'Fredoka',sans-serif;font-size:.9rem;color:var(--crema);
+    margin-bottom:6px;font-weight:500;
+  }
+  .progreso{
+    height:12px;width:100%;
+    background:rgba(0,0,0,.3);
+    border-radius:20px;overflow:hidden;margin-bottom:22px;
+    border:1px solid rgba(255,255,255,.18);
+  }
+  .progreso-relleno{
+    height:100%;width:0%;
+    background:linear-gradient(90deg, var(--rosa), var(--amarillo), var(--verde), var(--azul), var(--morado));
+    border-radius:20px;transition:width .4s ease;
+  }
+
+  /* ---------- PREGUNTA ---------- */
+  .etiqueta-tema{
+    display:inline-block;
+    font-family:'Fredoka',sans-serif;
+    font-size:.8rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;
+    padding:4px 14px;border-radius:30px;margin-bottom:12px;
+    color:var(--texto-osc);
+    background:var(--amarillo);
+    transition:background .25s ease;
+  }
+  /* colores por tema (asignados desde JS via data-tema-color) */
+  .etiqueta-tema.t-1{background:var(--rosa-claro);}
+  .etiqueta-tema.t-2{background:#ffd0a8;}
+  .etiqueta-tema.t-3{background:var(--amarillo);}
+  .etiqueta-tema.t-4{background:var(--verde-claro);}
+  .etiqueta-tema.t-5{background:var(--azul-claro);}
+  .etiqueta-tema.t-6{background:#dcc6ff;}
+  .etiqueta-tema.t-7{background:#a8f0e3;}
+
+  .pregunta{
+    font-family:'Fredoka',sans-serif;
+    font-weight:500;
+    font-size:clamp(1.3rem,4.6vw,1.7rem);
+    line-height:1.25;
+    margin-bottom:20px;
+    animation:aparece .35s ease;
+  }
+  .opciones{display:flex;flex-direction:column;gap:12px;}
+  .opcion{
+    font-family:'Nunito',sans-serif;
+    font-weight:700;
+    font-size:1.08rem;
+    text-align:left;
+    background:rgba(255,255,255,.95);
+    color:var(--texto-osc);
+    border:3px solid transparent;
+    border-radius:16px;
+    padding:15px 18px;
+    cursor:pointer;
+    transition:transform .1s ease, background .15s ease, border-color .15s ease;
+    box-shadow:0 5px 0 rgba(0,0,0,.3);
+  }
+  .opcion:hover:not(.bloqueada){transform:translateY(-2px);background:#fff;border-color:var(--rosa);}
+  .opcion.bloqueada{cursor:default;}
+  .opcion.correcta{
+    background:linear-gradient(180deg,#b6f7c9,var(--verde-ok));
+    border-color:var(--verde-ok-osc);color:#063d1e;
+  }
+  .opcion.incorrecta{
+    background:linear-gradient(180deg,#ffc1cd,var(--rojo));
+    border-color:var(--rojo-osc);color:#4d0011;
+  }
+
+  /* ---------- FEEDBACK ---------- */
+  .feedback{
+    margin-top:18px;
+    border-radius:16px;
+    padding:14px 18px;
+    font-size:1.02rem;
+    line-height:1.5;
+    display:none;
+    animation:aparece .3s ease;
+  }
+  .feedback.ok{background:rgba(67,214,117,.18);border:1px solid var(--verde-ok);}
+  .feedback.mal{background:rgba(255,88,116,.18);border:1px solid var(--rojo);}
+  .feedback .res{font-family:'Fredoka',sans-serif;font-weight:600;display:block;margin-bottom:4px;font-size:1.1rem;}
+  .feedback.ok .res{color:#b6f7c9;}
+  .feedback.mal .res{color:#ffb3c0;}
+
+  .pie-quiz{margin-top:20px;text-align:center;min-height:60px;}
+
+  /* ---------- RESULTADO ---------- */
+  #resultado{text-align:center;display:none;animation:aparece .5s ease;}
+  #resultado .titulo-grande{
+    font-family:'Fredoka',sans-serif;font-weight:700;
+    font-size:clamp(1.9rem,6.5vw,2.6rem);
+    background:linear-gradient(90deg, var(--rosa), var(--amarillo), var(--verde), var(--azul), var(--morado));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin-bottom:4px;
+  }
+  .circulo-nota{
+    width:170px;height:170px;border-radius:50%;
+    margin:18px auto;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:conic-gradient(from 0deg,
+      var(--rosa) 0deg,
+      var(--amarillo) calc(var(--ang,0deg) * 0.25),
+      var(--verde) calc(var(--ang,0deg) * 0.5),
+      var(--azul) calc(var(--ang,0deg) * 0.75),
+      var(--morado) var(--ang,0deg),
+      rgba(255,255,255,.12) var(--ang,0deg));
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+    position:relative;
+  }
+  .circulo-nota::before{
+    content:"";position:absolute;inset:14px;border-radius:50%;
+    background:var(--fondo-1);
+  }
+  .circulo-nota .dato{position:relative;z-index:1;}
+  .circulo-nota .grande{font-family:'Fredoka',sans-serif;font-weight:700;font-size:2.6rem;color:var(--blanco);line-height:1;}
+  .circulo-nota .peq{font-family:'Nunito',sans-serif;font-weight:700;color:var(--crema);font-size:1rem;margin-top:4px;}
+  .mensaje-final{
+    font-family:'Fredoka',sans-serif;font-weight:500;
+    font-size:1.25rem;color:var(--crema);margin:8px 0 22px;
+  }
+
+  @keyframes aparece{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes latido{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+  .latido{animation:latido .4s ease;}
+
+  @media(max-width:480px){
+    .marco{padding:22px 16px 26px;border-radius:22px;}
+    .btn{font-size:1.1rem;padding:14px 34px;}
+    .opcion{font-size:1rem;padding:13px 15px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="marco">
+
+  <!-- ===== INICIO ===== -->
+  <section id="inicio">
+    <h1 class="titulo-grande">Las Aves</h1>
+    <p class="sub">Test completo &middot; 1º ESO</p>
+
+    <div class="campo-nombre">
+      <label for="nombre">Escribe tu nombre para empezar:</label>
+      <input id="nombre" type="text" maxlength="40" placeholder="Tu nombre y apellido" autocomplete="off"
+             onkeydown="if(event.key==='Enter'){empezar();}">
+      <div class="aviso-nombre" id="aviso-nombre">Escribe tu nombre antes de empezar.</div>
+    </div>
+
+    <div class="tarjeta-info">
+      <div class="linea"><span class="punto t"></span> <span><b>40 preguntas</b> que cubren <b>casi todo el tema</b>.</span></div>
+      <div class="linea"><span class="punto a"></span> <span>Acierta para sumar <b>puntos</b> y subir tu marcador.</span></div>
+      <div class="linea"><span class="punto c"></span> <span>Tras cada respuesta verás <b>la explicación</b>.</span></div>
+    </div>
+    <button class="btn" onclick="empezar()">¡Empezar!</button>
+  </section>
+
+  <!-- ===== QUIZ ===== -->
+  <section id="quiz" style="display:none;">
+    <div class="barra-top">
+      <span class="nombre-jug" id="nombre-jug"></span>
+      <span class="marcador" id="marcador">0 puntos</span>
+    </div>
+    <div class="contador" id="contador">Pregunta 1 de 40</div>
+    <div class="progreso"><div class="progreso-relleno" id="progreso"></div></div>
+
+    <span class="etiqueta-tema" id="tema">Tema</span>
+    <p class="pregunta" id="pregunta">...</p>
+    <div class="opciones" id="opciones"></div>
+
+    <div class="feedback" id="feedback">
+      <span class="res" id="feedback-res"></span>
+      <span id="feedback-texto"></span>
+    </div>
+
+    <div class="pie-quiz" id="pie"></div>
+  </section>
+
+  <!-- ===== RESULTADO ===== -->
+  <section id="resultado">
+    <h1 class="titulo-grande" id="res-titulo">¡Test terminado!</h1>
+    <div class="circulo-nota" id="circulo">
+      <div class="dato">
+        <div class="grande" id="res-aciertos">0/40</div>
+        <div class="peq" id="res-pct">0%</div>
+      </div>
+    </div>
+    <p class="mensaje-final" id="res-mensaje"></p>
+    <button class="btn" onclick="reiniciar()">Jugar otra vez</button>
+  </section>
+
+</div>
+
+<script>
+/* ====== CONTENIDO (fiel a la presentación "LAS AVES") ====== */
+const TEMA_COLOR = {
+  "Características generales":1,
+  "Partes del cuerpo":2,
+  "Nutrición":3,
+  "Relación":4,
+  "Reproducción":5,
+  "Clasificación":6,
+  "Curiosidades":7
+};
+
+const PREGUNTAS = [
+  // CARACTERÍSTICAS GENERALES
+  { tema:"Características generales",
+    q:"¿Qué tipo de animales son las aves?",
+    op:["Vertebrados adaptados al vuelo","Invertebrados acuáticos","Mamíferos voladores"], c:0,
+    exp:"Las aves son vertebrados adaptados al vuelo." },
+  { tema:"Características generales",
+    q:"¿Con qué está cubierto el cuerpo de las aves?",
+    op:["Con escamas","Con plumas","Con pelo"], c:1,
+    exp:"El cuerpo de las aves está cubierto de plumas." },
+  { tema:"Características generales",
+    q:"¿Cómo es el esqueleto de las aves?",
+    op:["Pesado y macizo","Ligero y con huesos huecos","De cartílago flexible"], c:1,
+    exp:"Su esqueleto es ligero y tiene huesos huecos." },
+  { tema:"Características generales",
+    q:"¿Cómo es la reproducción de las aves?",
+    op:["Asexual","Sexual y ovípara","Sexual y vivípara"], c:1,
+    exp:"Tienen reproducción sexual y ovípara." },
+  { tema:"Características generales",
+    q:"¿Cómo es la cáscara de los huevos de las aves?",
+    op:["Blanda y gelatinosa","Dura","No tienen cáscara"], c:1,
+    exp:"Ponen huevos con cáscara dura." },
+  { tema:"Características generales",
+    q:"¿Dónde viven las aves?",
+    op:["Solo en el desierto","Solo en el mar","En casi todos los hábitats"], c:2,
+    exp:"Las aves viven en casi todos los hábitats." },
+
+  // PARTES DEL CUERPO
+  { tema:"Partes del cuerpo",
+    q:"¿Cómo es el pico de las aves?",
+    op:["Con dientes afilados","Sin dientes","De cartílago blando"], c:1,
+    exp:"Las aves tienen pico sin dientes y ojos grandes." },
+  { tema:"Partes del cuerpo",
+    q:"¿Cómo son los ojos de las aves?",
+    op:["Pequeños y hundidos","Grandes","No tienen ojos"], c:1,
+    exp:"Las aves tienen los ojos grandes." },
+  { tema:"Partes del cuerpo",
+    q:"¿Cómo es el cuello de las aves?",
+    op:["Rígido","Móvil","No tienen cuello"], c:1,
+    exp:"Las aves tienen el cuello móvil." },
+  { tema:"Partes del cuerpo",
+    q:"¿Qué tienen las aves en lugar de brazos?",
+    op:["Aletas","Alas","Patas"], c:1,
+    exp:"En lugar de brazos tienen alas." },
+  { tema:"Partes del cuerpo",
+    q:"¿Cómo son las patas de las aves?",
+    op:["Con plumas y 2 dedos","Con escamas y 4 dedos","Con pelo y 5 dedos"], c:1,
+    exp:"Las patas de las aves tienen escamas y 4 dedos." },
+  { tema:"Partes del cuerpo",
+    q:"¿Para qué usa el ave la cola?",
+    op:["Para respirar","Como timón en el vuelo","Para nadar"], c:1,
+    exp:"La cola se usa como timón en el vuelo." },
+  { tema:"Partes del cuerpo",
+    q:"¿Para qué sirven las plumas?",
+    op:["Solo para volar","Para volar, proteger y atraer pareja","Solo para abrigarse"], c:1,
+    exp:"Las plumas sirven para volar, proteger y atraer pareja." },
+  { tema:"Partes del cuerpo",
+    q:"¿Cómo respiran las aves?",
+    op:["Por branquias","Por la piel","Por pulmones"], c:2,
+    exp:"Las aves respiran por pulmones." },
+  { tema:"Partes del cuerpo",
+    q:"¿Qué órganos de las aves hacen circular el aire?",
+    op:["Las branquias","Los sacos aéreos","La cloaca"], c:1,
+    exp:"Tienen sacos aéreos que hacen circular el aire." },
+  { tema:"Partes del cuerpo",
+    q:"¿Qué les permite el sistema respiratorio a las aves?",
+    op:["Volar sin agotarse","Vivir bajo el agua","Cambiar de color"], c:0,
+    exp:"Su sistema respiratorio les permite volar sin agotarse." },
+
+  // NUTRICIÓN
+  { tema:"Nutrición",
+    q:"¿Cómo es la alimentación de las aves?",
+    op:["Solo de carne","Solo de plantas","Variada según la especie"], c:2,
+    exp:"La alimentación de las aves es variada según la especie." },
+  { tema:"Nutrición",
+    q:"¿De qué se alimenta una ave granívora como el gorrión?",
+    op:["De granos y semillas","De peces","De néctar"], c:0,
+    exp:"Las aves granívoras (como el gorrión) comen granos y semillas." },
+  { tema:"Nutrición",
+    q:"¿Qué comen las aves insectívoras como la golondrina?",
+    op:["Frutos","Insectos","Peces"], c:1,
+    exp:"Las aves insectívoras (como la golondrina) comen insectos." },
+  { tema:"Nutrición",
+    q:"¿Qué comen las aves frugívoras como el tucán?",
+    op:["Insectos","Frutos","Granos"], c:1,
+    exp:"Las aves frugívoras (como el tucán) comen frutos." },
+  { tema:"Nutrición",
+    q:"¿De qué se alimentan las aves nectarívoras como el colibrí?",
+    op:["De peces","De néctar de las flores","De granos"], c:1,
+    exp:"Las aves nectarívoras (como el colibrí) se alimentan del néctar de las flores." },
+  { tema:"Nutrición",
+    q:"¿Qué comen las aves piscívoras como el martín pescador?",
+    op:["Peces","Insectos","Frutos"], c:0,
+    exp:"Las aves piscívoras (como el martín pescador) comen peces." },
+  { tema:"Nutrición",
+    q:"¿Cómo se alimenta el flamenco?",
+    op:["Es carnívoro y caza con el pico","Es filtrador: filtra pequeños organismos y algas del agua","Come solo frutos"], c:1,
+    exp:"El flamenco es filtrador: filtra pequeños organismos y algas del agua." },
+
+  // RELACIÓN
+  { tema:"Relación",
+    q:"¿Cómo es la vista de las aves?",
+    op:["Muy desarrollada","Muy débil","Solo ven el blanco y negro"], c:0,
+    exp:"Las aves tienen una vista muy desarrollada." },
+  { tema:"Relación",
+    q:"¿Cuántas veces mejor ve un halcón comparado con un humano?",
+    op:["2 veces mejor","8 veces mejor","100 veces mejor"], c:1,
+    exp:"Los halcones tienen una visión 8 veces mejor que la humana." },
+  { tema:"Relación",
+    q:"¿Cuántas veces mejor ve una lechuza de noche?",
+    op:["10 veces mejor","2 veces mejor","Igual que un humano"], c:0,
+    exp:"Las lechuzas tienen una visión nocturna 10 veces mejor." },
+  { tema:"Relación",
+    q:"¿Para qué usan las aves el pico y las patas?",
+    op:["Solo para volar","Para manipular alimentos o defenderse","Para respirar"], c:1,
+    exp:"Usan el pico y las patas para manipular alimentos o defenderse." },
+  { tema:"Relación",
+    q:"¿Cómo se comunican las aves entre ellas?",
+    op:["Por escrito","Por cantos","No se comunican"], c:1,
+    exp:"Las aves pueden comunicarse por cantos." },
+  { tema:"Relación",
+    q:"¿Por qué muchas aves realizan migraciones?",
+    op:["Para encontrar alimento o reproducirse","Porque se aburren","Porque pierden el rumbo"], c:0,
+    exp:"Muchas especies migran para encontrar alimento o reproducirse." },
+
+  // REPRODUCCIÓN
+  { tema:"Reproducción",
+    q:"¿Qué tipo de fecundación tienen las aves?",
+    op:["Externa, en el agua","Interna","No tienen fecundación"], c:1,
+    exp:"Las aves tienen fecundación interna." },
+  { tema:"Reproducción",
+    q:"¿Cómo se reproducen las aves?",
+    op:["Son vivíparas","Son ovíparas: ponen huevos con cáscara","Son ovovivíparas"], c:1,
+    exp:"Son ovíparas: ponen huevos con cáscara." },
+  { tema:"Reproducción",
+    q:"¿Dónde incuban las aves sus huevos?",
+    op:["Bajo el agua","En nidos","Bajo tierra"], c:1,
+    exp:"Las aves incuban sus huevos en nidos." },
+  { tema:"Reproducción",
+    q:"¿Qué les dan las aves a sus crías tras el nacimiento?",
+    op:["Cuidados parentales","Las abandonan","Las dejan solas en el nido"], c:0,
+    exp:"Las aves dan cuidados parentales a sus crías." },
+  { tema:"Reproducción",
+    q:"¿Cómo se llama el órgano que tienen las aves para cantar?",
+    op:["La laringe","La siringe","La cloaca"], c:1,
+    exp:"Las aves tienen un órgano para cantar llamado siringe." },
+
+  // CLASIFICACIÓN
+  { tema:"Clasificación",
+    q:"¿A qué grupo pertenecen el gorrión y la golondrina?",
+    op:["Falconiformes","Passeriformes (aves canoras)","Galliformes"], c:1,
+    exp:"El gorrión y la golondrina son passeriformes (aves canoras)." },
+  { tema:"Clasificación",
+    q:"¿Qué tipo de aves son las falconiformes, como el halcón y el buitre?",
+    op:["Aves rapaces","Aves acuáticas","Aves canoras"], c:0,
+    exp:"Las falconiformes (halcón, buitre) son aves rapaces." },
+  { tema:"Clasificación",
+    q:"¿Cuál es la característica de las ciconiformes, como la cigüeña y el flamenco?",
+    op:["Cuello largo","Patas con membranas","Sin alas"], c:0,
+    exp:"Las ciconiformes (cigüeña, flamenco) tienen el cuello largo." },
+  { tema:"Clasificación",
+    q:"¿A qué grupo pertenecen el pato y el cisne?",
+    op:["Galliformes","Anseriformes (acuáticas con membranas)","Passeriformes"], c:1,
+    exp:"El pato y el cisne son anseriformes: acuáticas con membranas." },
+  { tema:"Clasificación",
+    q:"La gallina y el faisán son aves...",
+    op:["Acuáticas","Terrestres (galliformes)","Rapaces"], c:1,
+    exp:"La gallina y el faisán son galliformes: aves terrestres." },
+  { tema:"Clasificación",
+    q:"¿A qué grupo pertenecen el pelícano y el cormorán?",
+    op:["Pelecaniformes (piscívoras)","Passeriformes","Falconiformes"], c:0,
+    exp:"El pelícano y el cormorán son pelecaniformes, aves piscívoras." },
+
+  // CURIOSIDADES
+  { tema:"Curiosidades",
+    q:"¿Cuánto pueden migrar algunas aves?",
+    op:["Solo unos metros","Miles de kilómetros","Nunca migran"], c:1,
+    exp:"Algunas aves migran miles de kilómetros." },
+  { tema:"Curiosidades",
+    q:"¿De qué animales provienen las aves, según el fósil Archaeopteryx?",
+    op:["De los anfibios","De los peces","De los reptiles"], c:2,
+    exp:"El fósil Archaeopteryx muestra que las aves provienen de los reptiles." },
+];
+
+/* ====== ESTADO ====== */
+let orden=[], idx=0, puntos=0, aciertos=0, bloqueado=false, nombreJug="";
+const TOTAL=PREGUNTAS.length;
+const PUNTOS_ACIERTO=10;
+
+const $=id=>document.getElementById(id);
+
+function barajar(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function empezar(){
+  const inp=$('nombre');
+  const val=inp.value.trim();
+  if(val===""){
+    inp.classList.add('error');
+    $('aviso-nombre').style.display='block';
+    inp.focus();
+    setTimeout(()=>inp.classList.remove('error'),400);
+    return;
+  }
+  nombreJug=val;
+  orden = barajar([...Array(TOTAL).keys()]);
+  idx=0; puntos=0; aciertos=0;
+  $('nombre-jug').textContent = nombreJug;
+  $('inicio').style.display='none';
+  $('resultado').style.display='none';
+  $('quiz').style.display='block';
+  mostrar();
+}
+
+function mostrar(){
+  bloqueado=false;
+  const p = PREGUNTAS[ orden[idx] ];
+  $('contador').textContent = `Pregunta ${idx+1} de ${TOTAL}`;
+  $('marcador').textContent = `${puntos} puntos`;
+  $('progreso').style.width = ((idx)/TOTAL*100)+'%';
+
+  const et = $('tema');
+  et.textContent = p.tema;
+  et.className = 'etiqueta-tema t-' + (TEMA_COLOR[p.tema] || 3);
+
+  $('pregunta').textContent = p.q;
+
+  const indices = barajar([...Array(p.op.length).keys()]);
+  const cont = $('opciones'); cont.innerHTML='';
+  indices.forEach(i=>{
+    const btn=document.createElement('button');
+    btn.className='opcion';
+    btn.textContent=p.op[i];
+    btn.dataset.correcta = (i===p.c) ? "1":"0";
+    btn.onclick=()=>responder(btn);
+    cont.appendChild(btn);
+  });
+
+  $('feedback').style.display='none';
+  $('feedback').className='feedback';
+  $('pie').innerHTML='';
+}
+
+function responder(btn){
+  if(bloqueado) return;
+  bloqueado=true;
+  const p = PREGUNTAS[ orden[idx] ];
+  const acierto = btn.dataset.correcta==="1";
+
+  document.querySelectorAll('.opcion').forEach(o=>{
+    o.classList.add('bloqueada');
+    if(o.dataset.correcta==="1"){ o.classList.add('correcta'); }
+  });
+  if(!acierto){ btn.classList.add('incorrecta'); }
+
+  const fb=$('feedback');
+  if(acierto){
+    puntos += PUNTOS_ACIERTO; aciertos++;
+    $('marcador').textContent = `${puntos} puntos`;
+    $('marcador').classList.remove('latido'); void $('marcador').offsetWidth; $('marcador').classList.add('latido');
+    fb.className='feedback ok'; $('feedback-res').textContent='¡Correcto!';
+  }else{
+    fb.className='feedback mal'; $('feedback-res').textContent='No es correcta';
+  }
+  $('feedback-texto').textContent = p.exp;
+  fb.style.display='block';
+
+  const btnSig=document.createElement('button');
+  btnSig.className='btn';
+  btnSig.textContent = (idx+1<TOTAL) ? 'Siguiente' : 'Ver resultado';
+  btnSig.onclick=siguiente;
+  $('pie').appendChild(btnSig);
+}
+
+function siguiente(){
+  idx++;
+  if(idx<TOTAL){ mostrar(); }
+  else{ terminar(); }
+}
+
+function terminar(){
+  $('progreso').style.width='100%';
+  $('quiz').style.display='none';
+  $('resultado').style.display='block';
+  const pct = Math.round(aciertos/TOTAL*100);
+  $('res-aciertos').textContent = `${aciertos}/${TOTAL}`;
+  $('res-pct').textContent = `${pct}% de aciertos`;
+
+  const circ=$('circulo');
+  let a=0; const objetivo=pct*3.6;
+  const intv=setInterval(()=>{
+    a+=objetivo/30;
+    if(a>=objetivo){a=objetivo;clearInterval(intv);}
+    circ.style.setProperty('--ang', a+'deg');
+  },18);
+
+  let titulo, msg;
+  if(pct>=90){titulo=`¡Eres un experto en aves, ${nombreJug}!`; msg='Casi perfecto. ¡Enhorabuena!';}
+  else if(pct>=70){titulo=`¡Muy bien, ${nombreJug}!`; msg='Has aprendido mucho sobre las aves.';}
+  else if(pct>=50){titulo=`¡Buen trabajo, ${nombreJug}!`; msg='Vas por buen camino. Repasa y vuelve a intentarlo.';}
+  else{titulo=`¡A seguir practicando, ${nombreJug}!`; msg='Repasa el tema y juega otra vez para mejorar.';}
+  $('res-titulo').textContent=titulo;
+  $('res-mensaje').textContent=`${msg} Conseguiste ${puntos} puntos.`;
+}
+
+function reiniciar(){
+  $('resultado').style.display='none';
+  $('inicio').style.display='block';
+  $('nombre').value=nombreJug;
+}
+
+/* ====== motas decorativas multicolor ====== */
+(function(){
+  const colores=[
+    'radial-gradient(circle at 30% 30%, rgba(255,93,143,.7), rgba(255,93,143,.06))',
+    'radial-gradient(circle at 30% 30%, rgba(255,210,63,.7), rgba(255,210,63,.06))',
+    'radial-gradient(circle at 30% 30%, rgba(43,214,106,.7), rgba(43,214,106,.06))',
+    'radial-gradient(circle at 30% 30%, rgba(77,195,255,.7), rgba(77,195,255,.06))',
+    'radial-gradient(circle at 30% 30%, rgba(184,141,255,.7), rgba(184,141,255,.06))',
+    'radial-gradient(circle at 30% 30%, rgba(255,152,68,.7), rgba(255,152,68,.06))'
+  ];
+  const n=16;
+  for(let i=0;i<n;i++){
+    const b=document.createElement('div');
+    b.className='burbuja';
+    const size=8+Math.random()*34;
+    b.style.width=size+'px'; b.style.height=size+'px';
+    b.style.left=(Math.random()*100)+'vw';
+    b.style.background=colores[Math.floor(Math.random()*colores.length)];
+    b.style.animationDuration=(9+Math.random()*12)+'s';
+    b.style.animationDelay=(Math.random()*10)+'s';
+    document.body.appendChild(b);
+  }
+})();
+</script>
+</body>
+</html>
